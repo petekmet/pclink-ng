@@ -87,7 +87,7 @@ default `$6E`) are assembly-time constants.
 | | ~30 | State: `cur`, `owner`, `bdir`, `bidx`, `bcnt`, `tog`, loader scratch, `chmode[8]`, `chunit[8]` |
 | | 4 | `stat`: STATUS reply |
 | | 258 | `buf`: one shared SIO buffer |
-| `end_resident` | | new MEMLO: `$0DA2` (boot build), `$0CF6` (XEX build) |
+| `end_resident` | | new MEMLO: `$0DB2` (boot build), `$0CF8` (XEX build); the AUTORUN build ends at `$9FEE` and leaves MEMLO to DOS |
 
 The exact end is printed by the assembler (`make` prints MEMLO). An `ert` guard
 stops the build if it grows past `$0E00`.
