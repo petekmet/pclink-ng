@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pclink-ng"
+version = "0.1.0"
+description = "Host server for the PCLink-NG H: long-filename CIO handler (Atari 8-bit, SIO)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-2.0-only"
+dependencies = ["pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10", "types-pyserial"]
+
+[project.scripts]
+pclink-ng-server = "pclink_ng.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
