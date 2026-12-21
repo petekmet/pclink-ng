@@ -38,6 +38,15 @@ OPEN #1,4,0,"H:games/Boulder Dash (1984).xex"
 - **Readable log.** `-v` logs every OPEN/CLOSE/XIO with IOCB number, file name,
   mode, bytes moved and result. `-vv` adds every READ/WRITE.
 
+## Releases
+
+GitHub Actions builds the handler and menu with MADS 2.1.8 on every push. A tag
+`vX.Y.Z` (matching `version` in `server/pyproject.toml`) publishes `hng.boot`,
+`hng.xex`, `hng.atr`, `AUTORUN.SYS`, `menu.xex` and `SHA256SUMS` as a
+[release](https://github.com/petekmet/pclink-ng/releases).
+[esp32-pclink](https://github.com/petekmet/esp32-pclink) pins one release and puts
+`hng.boot` and `menu.xex` into the ESP32's flash.
+
 ## Quick start
 
 ```
