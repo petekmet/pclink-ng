@@ -1,0 +1,70 @@
+# Builds the 6502 parts (handler, menu) with MADS. On a v* tag it also publishes
+# them as a GitHub release, which esp32-pclink downloads at build time.
+name: handler
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  MADS_VERSION: '2.1.8'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache MADS
+        id: mads-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/mads
+          key: mads-${{ env.MADS_VERSION }}-${{ runner.os }}
+
+      - name: Build MADS ${{ env.MADS_VERSION }}
+        if: steps.mads-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fp-compiler
+          git clone --depth 1 --branch "$MADS_VERSION" https://github.com/tebe6502/Mad-Assembler /tmp/mads-src
+          mkdir -p ~/mads
+          fpc -Mdelphi -O3 -FE"$HOME/mads" /tmp/mads-src/mads.pas
+
+      - name: Check release tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have=$(sed -n 's/^version = "\(.*\)"/\1/p' server/pyproject.toml)
+          if [ "$want" != "$have" ]; then
+            echo "::error::tag $GITHUB_REF_NAME but server/pyproject.toml says $have"
+            exit 1
+          fi
+
+      - name: Build handler and menu
+        run: make -C handler MADS="$HOME/mads/mads"
+
+      - name: Collect release files
+        run: |
+          mkdir dist
+          cp handler/build/{hng.boot,hng.xex,hng.atr,AUTORUN.SYS,menu.xex} dist/
+          (cd dist && sha256sum * > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pclink-ng-handler
+          path: dist/
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "pclink-ng $GITHUB_REF_NAME" --generate-notes --verify-tag
